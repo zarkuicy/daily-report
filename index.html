@@ -30,7 +30,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 110px;
+      padding-bottom: 120px;
     }
     header {
       background: linear-gradient(135deg, #0f4c81, #1e3a8a);
@@ -72,11 +72,7 @@
       color: var(--text);
       background: #fff;
     }
-    .setup-wrap {
-      max-width: 480px;
-      margin: 24px auto;
-      padding: 0 16px;
-    }
+    .setup-wrap { max-width: 480px; margin: 24px auto; padding: 0 16px; }
     .setup-card {
       background: #fff;
       border-radius: 18px;
@@ -147,19 +143,77 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .item-list { display: flex; flex-direction: column; gap: 10px; padding: 0 14px; }
+    /* Single-item selector box */
+    .selector-box {
+      margin: 0 14px 10px;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+    .selector-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .item-select {
+      flex: 1;
+      padding: 11px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #93c5fd;
+      background: #f8fafc;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .nav-btn {
+      width: 40px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--primary);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn:disabled { opacity: 0.35; }
+    .active-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chip {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.selected {
+      background: #0f4c81;
+      color: #fff;
+      border-color: #0f4c81;
+    }
+    .chip-empty { font-size: 12px; color: var(--muted); }
+    .single-card-wrap { padding: 0 14px; }
     .item-card {
       background: var(--card);
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 14px;
       border: 1px solid var(--border);
-      border-left: 4px solid #cbd5e1;
+      border-left: 5px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     }
     .item-card.active { border-left-color: var(--accent); background: #fafdff; }
     .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .item-name-wrap { flex: 1; min-width: 0; }
-    .item-name { font-size: 15px; font-weight: 700; }
-    .item-cum { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .item-name { font-size: 16px; font-weight: 800; }
+    .item-cum { font-size: 13px; color: var(--muted); margin-top: 3px; }
     .item-cum strong { color: var(--primary); }
     .stepper {
       display: flex;
@@ -171,34 +225,34 @@
       padding: 2px;
     }
     .step-btn {
-      width: 36px;
-      height: 36px;
+      width: 40px;
+      height: 40px;
       border: none;
       border-radius: 8px;
       background: #fff;
       color: var(--primary);
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
     }
     .step-input {
-      width: 44px;
-      height: 34px;
+      width: 48px;
+      height: 36px;
       border: none;
       background: transparent;
       text-align: center;
-      font-size: 17px;
-      font-weight: 700;
+      font-size: 18px;
+      font-weight: 800;
     }
     .item-details {
-      margin-top: 10px;
-      padding-top: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 1px dashed var(--border);
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 10px;
     }
-    .item-details.collapsed { display: none; }
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field.full { grid-column: 1 / -1; }
     .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
@@ -209,16 +263,6 @@
       border-radius: 8px;
       font-size: 14px;
       background: #fff;
-    }
-    .toggle-detail {
-      margin-top: 6px;
-      background: none;
-      border: none;
-      padding: 2px 0;
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
     }
     .photo-box {
       margin: 0 14px;
@@ -295,30 +339,38 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(8px);
       border-top: 1px solid var(--border);
       padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
       z-index: 30;
     }
-    .bottom-summary { font-size: 13px; color: var(--muted); }
-    .bottom-summary strong { color: var(--text); font-size: 15px; }
-    .submit-btn {
+    .bottom-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-save-xlsx {
+      background: linear-gradient(135deg, #0f4c81, #1d4ed8);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-save-pdf {
       background: linear-gradient(135deg, #059669, #047857);
       color: #fff;
       border: none;
       border-radius: 12px;
-      padding: 13px 18px;
+      padding: 13px 10px;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
     }
-    .submit-btn:disabled { opacity: 0.6; }
+    .btn-save-xlsx:disabled, .btn-save-pdf:disabled { opacity: 0.6; }
     .btn-primary {
       width: 100%;
       background: #0061ff;
@@ -379,12 +431,7 @@
       margin: 0 auto 12px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    #pdfRenderStage {
-      position: fixed;
-      left: -99999px;
-      top: 0;
-      pointer-events: none;
-    }
+    #pdfRenderStage { position: fixed; left: -99999px; top: 0; pointer-events: none; }
   </style>
 </head>
 <body>
@@ -401,7 +448,7 @@
     </div>
   </header>
 
-  <!-- Setup / Dropbox Connect Screen -->
+  <!-- Setup View -->
   <div class="setup-wrap" id="setupView" style="display:none;">
     <div class="setup-card">
       <h2>☁️ 連結您的 Dropbox</h2>
@@ -425,7 +472,7 @@
     </div>
   </div>
 
-  <!-- Main App Screen -->
+  <!-- Main View -->
   <div id="mainView" style="display:none;">
     <div class="summary-strip">
       <div class="stat-card">
@@ -444,10 +491,20 @@
     </div>
 
     <div class="section-title">
-      <span>👷 各工程項目出工人數</span>
-      <button class="btn-small" id="btnAddItem">＋ 新增項目</button>
+      <span>👷 選擇工項填寫（一次顯示一項）</span>
+      <button class="btn-small" id="btnAddItem">＋ 新增工項</button>
     </div>
-    <div class="item-list" id="itemList"></div>
+
+    <div class="selector-box">
+      <div class="selector-row">
+        <button class="nav-btn" id="btnPrevItem" title="上一項">◀</button>
+        <select class="item-select" id="itemSelect"></select>
+        <button class="nav-btn" id="btnNextItem" title="下一項">▶</button>
+      </div>
+      <div class="active-chips" id="activeChips"></div>
+    </div>
+
+    <div class="single-card-wrap" id="singleItemWrap"></div>
 
     <div class="section-title">
       <span>📷 施工照片（自動壓縮）</span>
@@ -463,19 +520,18 @@
       <div class="photo-grid" id="photoGrid"></div>
       <label class="opt-row">
         <input type="checkbox" id="savePhotosCheck" checked />
-        <span>同步上傳照片至 <code>YYYYMM/照片/MMDD/</code></span>
+        <span>儲存 Excel 時同步上傳照片至 <code>YYYYMM/照片/MMDD/</code></span>
       </label>
     </div>
 
     <div class="bottom-bar">
-      <div class="bottom-summary">
-        今日 <strong id="barDaily">0</strong> 人・照片 <strong id="barPhotos">0</strong> 張
+      <div class="bottom-actions">
+        <button class="btn-save-xlsx" id="btnSaveXlsx">📊 1. 儲存 Excel</button>
+        <button class="btn-save-pdf" id="btnSavePdf">📄 2. 轉存 PDF</button>
       </div>
-      <button class="submit-btn" id="btnSubmit">☁️ 產生並上傳 Dropbox</button>
     </div>
   </div>
 
-  <!-- Hidden PDF render container -->
   <div id="pdfRenderStage"></div>
 
   <!-- Loading Modal -->
@@ -490,13 +546,14 @@
   <!-- Result Modal -->
   <div class="modal-backdrop" id="resultModal">
     <div class="modal">
-      <h3>✅ 已生成並歸檔至 Dropbox！</h3>
+      <h3 id="resTitle">✅ 完成！</h3>
       <p id="resBody"></p>
       <div class="modal-actions">
-        <button class="btn-action btn-share" id="btnSharePdf" style="display:none;">📤 直接分享今日 PDF（LINE 等）</button>
-        <a class="btn-action btn-pdf" id="btnDownPdf" download>📄 下載今日 PDF</a>
-        <a class="btn-action btn-xlsx" id="btnDownXlsx" download>📊 下載今日 Excel</a>
-        <button class="btn-action btn-close" id="btnCloseRes">完成</button>
+        <button class="btn-action btn-share" id="btnShareFile" style="display:none;">📤 直接分享檔案（LINE 等）</button>
+        <a class="btn-action btn-xlsx" id="btnDownXlsx" download style="display:none;">📊 下載 / 瀏覽 Excel</a>
+        <a class="btn-action btn-pdf" id="btnDownPdf" download style="display:none;">📄 下載 / 瀏覽 PDF</a>
+        <button class="btn-action btn-save-pdf" id="btnNextToPdf" style="display:none;">📄 確認無誤，立即轉存 PDF</button>
+        <button class="btn-action btn-close" id="btnCloseRes">關閉</button>
       </div>
     </div>
   </div>
@@ -538,7 +595,7 @@
         <input type="text" id="newItemWork" placeholder="例如：進場放樣" />
       </div>
       <div class="modal-actions">
-        <button class="btn-action btn-xlsx" id="btnConfirmAdd">加入清單</button>
+        <button class="btn-action btn-xlsx" id="btnConfirmAdd">加入並切換至該工項</button>
         <button class="btn-action btn-close" id="btnCancelAdd">取消</button>
       </div>
     </div>
@@ -550,12 +607,13 @@
     let currentTemplateBuf = null;
     let currentLogoDataUrl = '';
     let items = [];
+    let selectedIdx = 0;
     let photos = [];
-    let lastGeneratedPdfBlob = null;
-    let lastGeneratedPdfName = '';
 
     const dateInput = document.getElementById('reportDate');
-    const itemListEl = document.getElementById('itemList');
+    const itemSelectEl = document.getElementById('itemSelect');
+    const activeChipsEl = document.getElementById('activeChips');
+    const singleItemWrap = document.getElementById('singleItemWrap');
     const photoGridEl = document.getElementById('photoGrid');
 
     function todayISO() {
@@ -594,94 +652,120 @@
       document.getElementById('statusBadge').textContent = 'Dropbox 已連線';
     }
 
-    function updateSummary() {
+    function getTotals() {
       let daily = 0, cum = 0;
       items.forEach((it) => {
         const c = Math.max(0, parseInt(it.todayCount, 10) || 0);
         daily += c;
         cum += (parseInt(it.prevCum, 10) || 0) + c;
       });
+      return { daily, cum };
+    }
+
+    function updateSummary() {
+      const { daily, cum } = getTotals();
       document.getElementById('sumDaily').innerHTML = `${daily}<span>人</span>`;
       document.getElementById('sumCum').innerHTML = `${cum}<span>人次</span>`;
-      document.getElementById('barDaily').textContent = daily;
-      document.getElementById('barPhotos').textContent = photos.length;
       document.getElementById('photoCountLabel').textContent = `${photos.length} 張`;
     }
 
-    function renderItems() {
-      itemListEl.innerHTML = '';
-      items.forEach((it) => {
-        const count = Math.max(0, parseInt(it.todayCount, 10) || 0);
-        const newCum = (parseInt(it.prevCum, 10) || 0) + count;
-        const expanded = it._expanded || count > 0 || (it.workToday && it.workToday.length > 0);
-
-        const card = document.createElement('div');
-        card.className = 'item-card' + (count > 0 ? ' active' : '');
-        card.innerHTML = `
-          <div class="item-top">
-            <div class="item-name-wrap">
-              <div class="item-name">${esc(it.itemNo)}. ${esc(it.name)}</div>
-              <div class="item-cum">前日累計 ${it.prevCum} → 今日後 <strong>${newCum}</strong> 人次</div>
-            </div>
-            <div class="stepper">
-              <button class="step-btn" data-act="dec">−</button>
-              <input class="step-input" type="number" min="0" inputmode="numeric" value="${count}" />
-              <button class="step-btn" data-act="inc">＋</button>
-            </div>
-          </div>
-          <button class="toggle-detail">${expanded ? '▾ 收合施工要項與進度' : '▸ 填寫施工要項 / 進度%'}</button>
-          <div class="item-details ${expanded ? '' : 'collapsed'}">
-            <div class="field full">
-              <label>工程項目名稱</label>
-              <input type="text" data-field="name" value="${esc(it.name || '')}" />
-            </div>
-            <div class="field full">
-              <label>本日施工要項</label>
-              <input type="text" data-field="workToday" value="${esc(it.workToday || '')}" placeholder="今日施工內容" />
-            </div>
-            <div class="field">
-              <label>明日預計施工</label>
-              <input type="text" data-field="workTomorrow" value="${esc(it.workTomorrow || '')}" placeholder="明日預計項目" />
-            </div>
-            <div class="field">
-              <label>完成進度 (%)</label>
-              <input type="number" min="0" max="100" step="1" inputmode="decimal" data-field="progressPct" value="${it.progressPct ?? ''}" placeholder="如 35" />
-            </div>
-          </div>
-        `;
-
-        const inp = card.querySelector('.step-input');
-        const details = card.querySelector('.item-details');
-        const toggleBtn = card.querySelector('.toggle-detail');
-        const setCount = (v) => {
-          it.todayCount = Math.max(0, parseInt(v, 10) || 0);
-          if (it.todayCount > 0) it._expanded = true;
-          renderItems();
-          updateSummary();
-        };
-
-        card.querySelector('[data-act="dec"]').onclick = () => setCount((parseInt(it.todayCount, 10) || 0) - 1);
-        card.querySelector('[data-act="inc"]').onclick = () => setCount((parseInt(it.todayCount, 10) || 0) + 1);
-        inp.onchange = () => setCount(inp.value);
-
-        toggleBtn.onclick = () => {
-          it._expanded = details.classList.contains('collapsed');
-          details.classList.toggle('collapsed');
-          toggleBtn.textContent = it._expanded ? '▾ 收合施工要項與進度' : '▸ 填寫施工要項 / 進度%';
-        };
-
-        card.querySelectorAll('[data-field]').forEach((fEl) => {
-          fEl.oninput = () => {
-            it[fEl.dataset.field] = fEl.value;
-            if (fEl.dataset.field === 'name') {
-              card.querySelector('.item-name').textContent = `${it.itemNo}. ${it.name}`;
-            }
-          };
-        });
-
-        itemListEl.appendChild(card);
+    function renderDropdownAndChips() {
+      if (selectedIdx >= items.length) selectedIdx = Math.max(0, items.length - 1);
+      itemSelectEl.innerHTML = '';
+      items.forEach((it, idx) => {
+        const c = Math.max(0, parseInt(it.todayCount, 10) || 0);
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${c > 0 ? '✅ ' : ''}${it.itemNo}. ${it.name}${c > 0 ? ` (${c}人)` : ''}`;
+        if (idx === selectedIdx) opt.selected = true;
+        itemSelectEl.appendChild(opt);
       });
+
+      document.getElementById('btnPrevItem').disabled = selectedIdx <= 0;
+      document.getElementById('btnNextItem').disabled = selectedIdx >= items.length - 1;
+
+      activeChipsEl.innerHTML = '';
+      const activeList = items.map((it, idx) => ({ it, idx })).filter(({ it }) => (parseInt(it.todayCount, 10) || 0) > 0);
+      if (activeList.length === 0) {
+        activeChipsEl.innerHTML = '<span class="chip-empty">尚無出工工項（由上方下拉選單選擇工項填寫）</span>';
+      } else {
+        activeList.forEach(({ it, idx }) => {
+          const btn = document.createElement('button');
+          btn.className = 'chip' + (idx === selectedIdx ? ' selected' : '');
+          btn.textContent = `${it.itemNo}.${it.name} ${it.todayCount}人`;
+          btn.onclick = () => {
+            selectedIdx = idx;
+            renderCurrentItem();
+          };
+          activeChipsEl.appendChild(btn);
+        });
+      }
+    }
+
+    function renderCurrentItem() {
+      renderDropdownAndChips();
       updateSummary();
+      singleItemWrap.innerHTML = '';
+      if (items.length === 0) return;
+
+      const it = items[selectedIdx];
+      const count = Math.max(0, parseInt(it.todayCount, 10) || 0);
+      const newCum = (parseInt(it.prevCum, 10) || 0) + count;
+
+      const card = document.createElement('div');
+      card.className = 'item-card' + (count > 0 ? ' active' : '');
+      card.innerHTML = `
+        <div class="item-top">
+          <div class="item-name-wrap">
+            <div class="item-name">${esc(it.itemNo)}. ${esc(it.name)}</div>
+            <div class="item-cum">前日累計 ${it.prevCum} → 今日後 <strong>${newCum}</strong> 人次</div>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-act="dec">−</button>
+            <input class="step-input" type="number" min="0" inputmode="numeric" value="${count}" />
+            <button class="step-btn" data-act="inc">＋</button>
+          </div>
+        </div>
+        <div class="item-details">
+          <div class="field full">
+            <label>本日施工要項</label>
+            <input type="text" data-field="workToday" value="${esc(it.workToday || '')}" placeholder="今日施工內容" />
+          </div>
+          <div class="field">
+            <label>明日預計施工</label>
+            <input type="text" data-field="workTomorrow" value="${esc(it.workTomorrow || '')}" placeholder="明日預計項目" />
+          </div>
+          <div class="field">
+            <label>完成進度 (%)</label>
+            <input type="number" min="0" max="100" step="1" inputmode="decimal" data-field="progressPct" value="${it.progressPct ?? ''}" placeholder="如 35" />
+          </div>
+          <div class="field full">
+            <label>工程項目名稱（可修改）</label>
+            <input type="text" data-field="name" value="${esc(it.name || '')}" />
+          </div>
+        </div>
+      `;
+
+      const inp = card.querySelector('.step-input');
+      const setCount = (v) => {
+        it.todayCount = Math.max(0, parseInt(v, 10) || 0);
+        renderCurrentItem();
+      };
+      card.querySelector('[data-act="dec"]').onclick = () => setCount((parseInt(it.todayCount, 10) || 0) - 1);
+      card.querySelector('[data-act="inc"]').onclick = () => setCount((parseInt(it.todayCount, 10) || 0) + 1);
+      inp.onchange = () => setCount(inp.value);
+
+      card.querySelectorAll('[data-field]').forEach((fEl) => {
+        fEl.oninput = () => {
+          it[fEl.dataset.field] = fEl.value;
+          if (fEl.dataset.field === 'name') {
+            card.querySelector('.item-name').textContent = `${it.itemNo}. ${it.name}`;
+            renderDropdownAndChips();
+          }
+        };
+      });
+
+      singleItemWrap.appendChild(card);
     }
 
     function renderPhotos() {
@@ -795,7 +879,6 @@
             progressPct: ti && ti.progressPct !== null ? ti.progressPct : pi.progressPct,
             workToday: ti ? ti.workToday : pi.workTomorrow,
             workTomorrow: ti ? ti.workTomorrow : '',
-            _expanded: false,
           };
         });
 
@@ -812,45 +895,186 @@
                 progressPct: ti.progressPct,
                 workToday: ti.workToday,
                 workTomorrow: ti.workTomorrow,
-                _expanded: false,
               });
             }
           });
         }
 
+        selectedIdx = 0;
         photos = todayParsed ? todayParsed.photos : [];
         const bd = prevEntry.date;
         document.getElementById('baseDateInfo').textContent = `累計基準：繼承自 ${bd.slice(0,4)}/${bd.slice(4,6)}/${bd.slice(6,8)} 日報`;
         document.getElementById('existingTag').style.display = todayEntry ? 'inline-block' : 'none';
         document.getElementById('compressStatus').textContent = photos.length > 0 ? `已載入當日原有 ${photos.length} 張照片` : '';
-        renderItems();
+        renderCurrentItem();
         renderPhotos();
       } catch (err) {
-        if (err.message === 'NOT_LOGGED_IN') {
-          showSetupView();
-        } else {
-          alert(err.message);
-        }
+        if (err.message === 'NOT_LOGGED_IN') showSetupView();
+        else alert(err.message);
       } finally {
         hideLoading();
       }
     }
 
+    // Separate Action 1: Save Excel (+ optional photos) to Dropbox
+    async function saveExcelOnly() {
+      const iso = dateInput.value;
+      if (!iso || !currentTemplateBuf) return;
+      const dateStr = iso.replace(/-/g, '');
+      const yyyymm = dateStr.slice(0, 6);
+      const mmdd = dateStr.slice(4, 8);
+      const xlsxName = `${FILE_PREFIX}${dateStr}.xlsx`;
+      const xlsxPath = `${Storage.dailyRoot}/${yyyymm}/${xlsxName}`;
+
+      document.getElementById('btnSaveXlsx').disabled = true;
+      document.getElementById('btnSavePdf').disabled = true;
+      try {
+        showLoading('正在產生 Excel...', '正在寫入累計人數與浮動施工照片');
+        const { xlsxBlob, sumDaily, sumCum } = await generateXlsxBytes(currentTemplateBuf, { dateStr, items, photos });
+
+        showLoading('正在上傳 Excel 至 Dropbox...', `自動歸檔至 ${yyyymm}/ 資料夾`);
+        await dbxUploadBytes(xlsxPath, xlsxBlob);
+
+        let uploadedPhotos = 0;
+        if (document.getElementById('savePhotosCheck').checked && photos.length > 0) {
+          for (let i = 0; i < photos.length; i++) {
+            const pName = `${dateStr}_${String(i + 1).padStart(2, '0')}.jpg`;
+            const pPath = `${Storage.dailyRoot}/${yyyymm}/照片/${mmdd}/${pName}`;
+            await dbxUploadBytes(pPath, dataUrlToUint8Array(photos[i].dataUrl));
+            uploadedPhotos++;
+          }
+        }
+
+        if (!allXlsxCache.some((x) => x.date === dateStr)) {
+          allXlsxCache.push({ date: dateStr, name: xlsxName, path: xlsxPath });
+          allXlsxCache.sort((a, b) => a.date.localeCompare(b.date));
+        }
+        document.getElementById('existingTag').style.display = 'inline-block';
+
+        const xlsxUrl = URL.createObjectURL(xlsxBlob);
+        document.getElementById('resTitle').textContent = '📊 Excel 已儲存至 Dropbox！';
+        document.getElementById('resBody').innerHTML = `
+          📅 日期：<strong>${iso}</strong><br/>
+          👷 今日出工：<strong>${sumDaily} 人</strong>｜累計：<strong>${sumCum} 人次</strong><br/>
+          📷 施工照片：<strong>${photos.length} 張</strong><br/><br/>
+          ☁️ 歸檔位置：<br/>
+          • <code>${yyyymm}/${esc(xlsxName)}</code><br/>
+          ${uploadedPhotos > 0 ? `• <code>${yyyymm}/照片/${mmdd}/</code>（${uploadedPhotos} 張）<br/>` : ''}
+          <br/>可先下載或至 Dropbox App 瀏覽 Excel，確認無誤後再轉存 PDF。
+        `;
+
+        const downXlsx = document.getElementById('btnDownXlsx');
+        downXlsx.href = xlsxUrl;
+        downXlsx.download = xlsxName;
+        downXlsx.style.display = 'block';
+        document.getElementById('btnDownPdf').style.display = 'none';
+        document.getElementById('btnShareFile').style.display = 'none';
+        document.getElementById('btnNextToPdf').style.display = 'block';
+
+        hideLoading();
+        document.getElementById('resultModal').classList.add('show');
+      } catch (err) {
+        hideLoading();
+        alert('儲存 Excel 失敗：' + err.message);
+      } finally {
+        document.getElementById('btnSaveXlsx').disabled = false;
+        document.getElementById('btnSavePdf').disabled = false;
+      }
+    }
+
+    // Separate Action 2: Generate & Upload PDF to Dropbox
+    async function savePdfOnly() {
+      const iso = dateInput.value;
+      if (!iso) return;
+      const dateStr = iso.replace(/-/g, '');
+      const yyyymm = dateStr.slice(0, 6);
+      const pdfName = `${FILE_PREFIX}${dateStr}.pdf`;
+      const pdfPath = `${Storage.dailyRoot}/${yyyymm}/PDF/${pdfName}`;
+      const { daily: sumDaily, cum: sumCum } = getTotals();
+
+      document.getElementById('resultModal').classList.remove('show');
+      document.getElementById('btnSaveXlsx').disabled = true;
+      document.getElementById('btnSavePdf').disabled = true;
+      try {
+        showLoading('正在產生 A4 PDF...', '正在渲染工作日誌簡表與施工照片頁');
+        const pdfBlob = await generatePdfBlob({
+          dateStr,
+          items,
+          photos,
+          logoDataUrl: currentLogoDataUrl,
+          sumDaily,
+          sumCum,
+        });
+
+        showLoading('正在上傳 PDF 至 Dropbox...', `自動歸檔至 ${yyyymm}/PDF/ 資料夾`);
+        await dbxUploadBytes(pdfPath, pdfBlob);
+
+        const pdfUrl = URL.createObjectURL(pdfBlob);
+        document.getElementById('resTitle').textContent = '📄 PDF 已轉存並歸檔！';
+        document.getElementById('resBody').innerHTML = `
+          📅 日期：<strong>${iso}</strong><br/>
+          👷 今日出工：<strong>${sumDaily} 人</strong>｜累計：<strong>${sumCum} 人次</strong><br/><br/>
+          ☁️ 歸檔位置：<br/>
+          • <code>${yyyymm}/PDF/${esc(pdfName)}</code>
+        `;
+
+        const downPdf = document.getElementById('btnDownPdf');
+        downPdf.href = pdfUrl;
+        downPdf.download = pdfName;
+        downPdf.style.display = 'block';
+        document.getElementById('btnDownXlsx').style.display = 'none';
+        document.getElementById('btnNextToPdf').style.display = 'none';
+
+        const shareBtn = document.getElementById('btnShareFile');
+        const pdfFile = new File([pdfBlob], pdfName, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          shareBtn.style.display = 'block';
+          shareBtn.onclick = async () => {
+            try { await navigator.share({ title: pdfName, files: [pdfFile] }); } catch {}
+          };
+        } else {
+          shareBtn.style.display = 'none';
+        }
+
+        hideLoading();
+        document.getElementById('resultModal').classList.add('show');
+      } catch (err) {
+        hideLoading();
+        alert('轉存 PDF 失敗：' + err.message);
+      } finally {
+        document.getElementById('btnSaveXlsx').disabled = false;
+        document.getElementById('btnSavePdf').disabled = false;
+      }
+    }
+
     // Events
+    itemSelectEl.onchange = () => {
+      selectedIdx = parseInt(itemSelectEl.value, 10) || 0;
+      renderCurrentItem();
+    };
+    document.getElementById('btnPrevItem').onclick = () => {
+      if (selectedIdx > 0) { selectedIdx--; renderCurrentItem(); }
+    };
+    document.getElementById('btnNextItem').onclick = () => {
+      if (selectedIdx < items.length - 1) { selectedIdx++; renderCurrentItem(); }
+    };
+
+    document.getElementById('btnSaveXlsx').onclick = saveExcelOnly;
+    document.getElementById('btnSavePdf').onclick = savePdfOnly;
+    document.getElementById('btnNextToPdf').onclick = savePdfOnly;
+    document.getElementById('btnCloseRes').onclick = () => document.getElementById('resultModal').classList.remove('show');
+
     document.getElementById('btnCopyUri').onclick = () => {
       navigator.clipboard.writeText(getRedirectUri());
       alert('已複製 Redirect URI！');
     };
-
     document.getElementById('btnConnectDbx').onclick = async () => {
       try {
         const key = document.getElementById('inputAppKey').value.trim();
         const root = document.getElementById('inputDailyRoot').value.trim();
         if (root) Storage.dailyRoot = root;
         await startDropboxLogin(key);
-      } catch (err) {
-        alert(err.message);
-      }
+      } catch (err) { alert(err.message); }
     };
 
     document.getElementById('btnSettings').onclick = () => {
@@ -878,9 +1102,7 @@
       st.textContent = `壓縮中 (0/${files.length})...`;
       let done = 0;
       for (const f of files) {
-        try {
-          photos.push(await compressImage(f, 1600, 0.80));
-        } catch (err) { alert(err.message); }
+        try { photos.push(await compressImage(f, 1600, 0.80)); } catch (err) { alert(err.message); }
         done++;
         st.textContent = `壓縮中 (${done}/${files.length})...`;
       }
@@ -910,119 +1132,19 @@
         progressPct: null,
         workToday: document.getElementById('newItemWork').value.trim(),
         workTomorrow: '',
-        _expanded: true,
       });
+      selectedIdx = items.length - 1;
       addModal.classList.remove('show');
-      renderItems();
-    };
-
-    document.getElementById('btnSubmit').onclick = async () => {
-      const iso = dateInput.value;
-      if (!iso || !currentTemplateBuf) return;
-      const dateStr = iso.replace(/-/g, '');
-      const yyyymm = dateStr.slice(0, 6);
-      const mmdd = dateStr.slice(4, 8);
-      const xlsxName = `${FILE_PREFIX}${dateStr}.xlsx`;
-      const pdfName = `${FILE_PREFIX}${dateStr}.pdf`;
-      const xlsxPath = `${Storage.dailyRoot}/${yyyymm}/${xlsxName}`;
-      const pdfPath = `${Storage.dailyRoot}/${yyyymm}/PDF/${pdfName}`;
-
-      document.getElementById('btnSubmit').disabled = true;
-      try {
-        showLoading('1/3 正在產生 Excel...', '正在更新累計人數與浮動施工照片');
-        const { xlsxBlob, sumDaily, sumCum } = await generateXlsxBytes(currentTemplateBuf, { dateStr, items, photos });
-
-        showLoading('2/3 正在產生 A4 PDF...', '正在渲染工作日誌與施工照片頁');
-        const pdfBlob = await generatePdfBlob({
-          dateStr,
-          items,
-          photos,
-          logoDataUrl: currentLogoDataUrl,
-          sumDaily,
-          sumCum,
-        });
-
-        showLoading('3/3 正在上傳歸檔至 Dropbox...', '上傳 Excel、PDF 與壓縮照片');
-        await dbxUploadBytes(xlsxPath, xlsxBlob);
-        await dbxUploadBytes(pdfPath, pdfBlob);
-
-        let uploadedPhotos = 0;
-        if (document.getElementById('savePhotosCheck').checked && photos.length > 0) {
-          for (let i = 0; i < photos.length; i++) {
-            const pName = `${dateStr}_${String(i + 1).padStart(2, '0')}.jpg`;
-            const pPath = `${Storage.dailyRoot}/${yyyymm}/照片/${mmdd}/${pName}`;
-            await dbxUploadBytes(pPath, dataUrlToUint8Array(photos[i].dataUrl));
-            uploadedPhotos++;
-          }
-        }
-
-        // Update local cache so switching dates reflects the newly uploaded report
-        if (!allXlsxCache.some((x) => x.date === dateStr)) {
-          allXlsxCache.push({ date: dateStr, name: xlsxName, path: xlsxPath });
-          allXlsxCache.sort((a, b) => a.date.localeCompare(b.date));
-        }
-
-        lastGeneratedPdfBlob = pdfBlob;
-        lastGeneratedPdfName = pdfName;
-
-        const pdfUrl = URL.createObjectURL(pdfBlob);
-        const xlsxUrl = URL.createObjectURL(xlsxBlob);
-        const btnDownPdf = document.getElementById('btnDownPdf');
-        const btnDownXlsx = document.getElementById('btnDownXlsx');
-        btnDownPdf.href = pdfUrl;
-        btnDownPdf.download = pdfName;
-        btnDownXlsx.href = xlsxUrl;
-        btnDownXlsx.download = xlsxName;
-
-        const shareBtn = document.getElementById('btnSharePdf');
-        const testFile = new File([pdfBlob], pdfName, { type: 'application/pdf' });
-        if (navigator.canShare && navigator.canShare({ files: [testFile] })) {
-          shareBtn.style.display = 'block';
-          shareBtn.onclick = async () => {
-            try {
-              await navigator.share({ title: pdfName, files: [testFile] });
-            } catch {}
-          };
-        } else {
-          shareBtn.style.display = 'none';
-        }
-
-        document.getElementById('resBody').innerHTML = `
-          📅 日期：<strong>${iso}</strong><br/>
-          👷 今日總出工：<strong>${sumDaily} 人</strong>｜累計總出工：<strong>${sumCum} 人次</strong><br/>
-          📷 施工照片：<strong>${photos.length} 張</strong><br/><br/>
-          ☁️ 已直接歸檔至 Dropbox：<br/>
-          • <code>${yyyymm}/${esc(xlsxName)}</code><br/>
-          • <code>${yyyymm}/PDF/${esc(pdfName)}</code><br/>
-          ${uploadedPhotos > 0 ? `• <code>${yyyymm}/照片/${mmdd}/</code>（${uploadedPhotos} 張）` : ''}
-        `;
-
-        hideLoading();
-        document.getElementById('resultModal').classList.add('show');
-      } catch (err) {
-        hideLoading();
-        alert('產生或上傳失敗：' + err.message);
-      } finally {
-        document.getElementById('btnSubmit').disabled = false;
-      }
-    };
-
-    document.getElementById('btnCloseRes').onclick = () => {
-      document.getElementById('resultModal').classList.remove('show');
+      renderCurrentItem();
     };
 
     dateInput.addEventListener('change', () => {
       if (dateInput.value) loadReportForDate(dateInput.value, false);
     });
 
-    // Boot
     (async function boot() {
       dateInput.value = todayISO();
-      try {
-        await handleOAuthCallbackIfPresent();
-      } catch (err) {
-        alert(err.message);
-      }
+      try { await handleOAuthCallbackIfPresent(); } catch (err) { alert(err.message); }
       if (Storage.appKey && (Storage.accessToken || Storage.refreshToken)) {
         showMainView();
         await loadReportForDate(dateInput.value, true);
