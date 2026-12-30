@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" />
+  <title>誠美材工程日報 (雲端版)</title>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-light: #e0f2fe;
+      --accent: #0284c7;
+      --success: #059669;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 110px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f4c81, #1e3a8a);
+      color: #fff;
+      padding: 15px 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .title { font-size: 17px; font-weight: 700; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .sub-badge {
+      font-size: 12px;
+      background: rgba(255,255,255,0.18);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .icon-btn {
+      background: rgba(255,255,255,0.18);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .date-bar { display: flex; gap: 10px; margin-top: 10px; }
+    .date-bar input[type="date"] {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      background: #fff;
+    }
+    .setup-wrap {
+      max-width: 480px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+    .setup-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
+    }
+    .setup-card h2 { margin: 0 0 8px; font-size: 19px; color: var(--primary); }
+    .setup-card p { margin: 6px 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .copy-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      word-break: break-all;
+      margin: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .summary-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 14px 4px;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 26px; font-weight: 800; color: var(--primary); margin-top: 2px; }
+    .stat-val span { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 3px; }
+    .base-info {
+      margin: 8px 14px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tag-edit {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .section-title {
+      margin: 16px 14px 8px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-small {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .item-list { display: flex; flex-direction: column; gap: 10px; padding: 0 14px; }
+    .item-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-left: 4px solid #cbd5e1;
+    }
+    .item-card.active { border-left-color: var(--accent); background: #fafdff; }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .item-name-wrap { flex: 1; min-width: 0; }
+    .item-name { font-size: 15px; font-weight: 700; }
+    .item-cum { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .item-cum strong { color: var(--primary); }
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+    .step-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--primary);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .step-input {
+      width: 44px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .item-details {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .item-details.collapsed { display: none; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .field input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .toggle-detail {
+      margin-top: 6px;
+      background: none;
+      border: none;
+      padding: 2px 0;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .photo-box {
+      margin: 0 14px;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+    .upload-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px;
+      border: 2px dashed #93c5fd;
+      border-radius: 12px;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .photo-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .photo-item {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f172a;
+    }
+    .photo-item img { width: 100%; height: 125px; object-fit: cover; display: block; }
+    .photo-meta {
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 11px;
+      padding: 4px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .photo-del {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(220, 38, 38, 0.9);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .photo-move {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .opt-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; }
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 30;
+    }
+    .bottom-summary { font-size: 13px; color: var(--muted); }
+    .bottom-summary strong { color: var(--text); font-size: 15px; }
+    .submit-btn {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .submit-btn:disabled { opacity: 0.6; }
+    .btn-primary {
+      width: 100%;
+      background: #0061ff;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 18px; }
+    .modal p { margin: 6px 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .modal-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+    .btn-action {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      border: none;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-share { background: #06c755; color: #fff; }
+    .btn-pdf { background: #dc2626; color: #fff; }
+    .btn-xlsx { background: #0f4c81; color: #fff; }
+    .btn-close { background: #e2e8f0; color: var(--text); }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #pdfRenderStage {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title">📋 誠美材工程日報</div>
+      <div class="header-right">
+        <div class="sub-badge" id="statusBadge">雲端直連版</div>
+        <button class="icon-btn" id="btnSettings" title="設定">⚙️</button>
+      </div>
+    </div>
+    <div class="date-bar" id="dateBar" style="display:none;">
+      <input type="date" id="reportDate" />
+    </div>
+  </header>
+
+  <!-- Setup / Dropbox Connect Screen -->
+  <div class="setup-wrap" id="setupView" style="display:none;">
+    <div class="setup-card">
+      <h2>☁️ 連結您的 Dropbox</h2>
+      <p>完全不經筆電，手機直接讀寫您的 Dropbox 工程日報資料夾並自動歸檔 Excel 與 PDF。</p>
+      <div class="field full" style="margin-top:12px;">
+        <label>本頁 Redirect URI（貼到 Dropbox App 設定中）</label>
+        <div class="copy-box">
+          <span id="redirectUriDisplay"></span>
+          <button class="btn-small" id="btnCopyUri">複製</button>
+        </div>
+      </div>
+      <div class="field full" style="margin-top:10px;">
+        <label>Dropbox App Key</label>
+        <input type="text" id="inputAppKey" placeholder="例如：ab12cd34ef56gh7" />
+      </div>
+      <div class="field full" style="margin-top:10px;">
+        <label>Dropbox 工程日報路徑</label>
+        <input type="text" id="inputDailyRoot" />
+      </div>
+      <button class="btn-primary" id="btnConnectDbx">🔗 授權連結我的 Dropbox</button>
+    </div>
+  </div>
+
+  <!-- Main App Screen -->
+  <div id="mainView" style="display:none;">
+    <div class="summary-strip">
+      <div class="stat-card">
+        <div class="stat-label">今日總出工人數</div>
+        <div class="stat-val" id="sumDaily">0<span>人</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">最新累計總出工</div>
+        <div class="stat-val" id="sumCum">0<span>人次</span></div>
+      </div>
+    </div>
+
+    <div class="base-info">
+      <span id="baseDateInfo">累計基準：讀取中...</span>
+      <span id="existingTag" class="tag-edit" style="display:none;">編輯既有日報</span>
+    </div>
+
+    <div class="section-title">
+      <span>👷 各工程項目出工人數</span>
+      <button class="btn-small" id="btnAddItem">＋ 新增項目</button>
+    </div>
+    <div class="item-list" id="itemList"></div>
+
+    <div class="section-title">
+      <span>📷 施工照片（自動壓縮）</span>
+      <span style="font-size:12px; color:var(--muted);" id="photoCountLabel">0 張</span>
+    </div>
+    <div class="photo-box">
+      <label class="upload-btn" for="photoInput">📷 拍照 / 選取多張施工照片</label>
+      <input type="file" id="photoInput" accept="image/*" multiple style="display:none;" />
+      <div class="photo-hint">
+        <span>自動壓縮至長邊 1600px JPEG，相容 Excel 2024</span>
+        <span id="compressStatus"></span>
+      </div>
+      <div class="photo-grid" id="photoGrid"></div>
+      <label class="opt-row">
+        <input type="checkbox" id="savePhotosCheck" checked />
+        <span>同步上傳照片至 <code>YYYYMM/照片/MMDD/</code></span>
+      </label>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="bottom-summary">
+        今日 <strong id="barDaily">0</strong> 人・照片 <strong id="barPhotos">0</strong> 張
+      </div>
+      <button class="submit-btn" id="btnSubmit">☁️ 產生並上傳 Dropbox</button>
+    </div>
+  </div>
+
+  <!-- Hidden PDF render container -->
+  <div id="pdfRenderStage"></div>
+
+  <!-- Loading Modal -->
+  <div class="modal-backdrop" id="loadingModal">
+    <div class="modal" style="text-align:center;">
+      <div class="spinner"></div>
+      <h3 id="loadingTitle">處理中...</h3>
+      <p id="loadingDesc">請稍候...</p>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal">
+      <h3>✅ 已生成並歸檔至 Dropbox！</h3>
+      <p id="resBody"></p>
+      <div class="modal-actions">
+        <button class="btn-action btn-share" id="btnSharePdf" style="display:none;">📤 直接分享今日 PDF（LINE 等）</button>
+        <a class="btn-action btn-pdf" id="btnDownPdf" download>📄 下載今日 PDF</a>
+        <a class="btn-action btn-xlsx" id="btnDownXlsx" download>📊 下載今日 Excel</a>
+        <button class="btn-action btn-close" id="btnCloseRes">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>⚙️ Dropbox 連線設定</h3>
+      <div class="field full" style="margin-top:10px;">
+        <label>Dropbox App Key</label>
+        <input type="text" id="setAppKey" />
+      </div>
+      <div class="field full" style="margin-top:10px;">
+        <label>Dropbox 工程日報路徑</label>
+        <input type="text" id="setDailyRoot" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-action btn-xlsx" id="btnSaveSettings">儲存設定並重新讀取</button>
+        <button class="btn-action btn-pdf" id="btnLogout">解除 Dropbox 授權</button>
+        <button class="btn-action btn-close" id="btnCloseSettings">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Item Modal -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <h3>＋ 新增工程項目</h3>
+      <div class="field full" style="margin-top:10px;">
+        <label>工程項目名稱</label>
+        <input type="text" id="newItemName" placeholder="例如：潔淨室測試工程" />
+      </div>
+      <div class="field full" style="margin-top:10px;">
+        <label>本日出工人數</label>
+        <input type="number" id="newItemCount" value="1" min="0" inputmode="numeric" />
+      </div>
+      <div class="field full" style="margin-top:10px;">
+        <label>本日施工要項（選填）</label>
+        <input type="text" id="newItemWork" placeholder="例如：進場放樣" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-action btn-xlsx" id="btnConfirmAdd">加入清單</button>
+        <button class="btn-action btn-close" id="btnCancelAdd">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+  <script>
+    let allXlsxCache = [];
+    let currentTemplateBuf = null;
+    let currentLogoDataUrl = '';
+    let items = [];
+    let photos = [];
+    let lastGeneratedPdfBlob = null;
+    let lastGeneratedPdfName = '';
+
+    const dateInput = document.getElementById('reportDate');
+    const itemListEl = document.getElementById('itemList');
+    const photoGridEl = document.getElementById('photoGrid');
+
+    function todayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function fmtSize(bytes) {
+      if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + 'MB';
+      return Math.round(bytes / 1024) + 'KB';
+    }
+
+    function showLoading(title, desc) {
+      document.getElementById('loadingTitle').textContent = title;
+      document.getElementById('loadingDesc').textContent = desc;
+      document.getElementById('loadingModal').classList.add('show');
+    }
+    function hideLoading() {
+      document.getElementById('loadingModal').classList.remove('show');
+    }
+
+    function showSetupView() {
+      document.getElementById('setupView').style.display = 'block';
+      document.getElementById('mainView').style.display = 'none';
+      document.getElementById('dateBar').style.display = 'none';
+      document.getElementById('statusBadge').textContent = '尚未連結';
+      document.getElementById('redirectUriDisplay').textContent = getRedirectUri();
+      document.getElementById('inputAppKey').value = Storage.appKey;
+      document.getElementById('inputDailyRoot').value = Storage.dailyRoot;
+    }
+
+    function showMainView() {
+      document.getElementById('setupView').style.display = 'none';
+      document.getElementById('mainView').style.display = 'block';
+      document.getElementById('dateBar').style.display = 'flex';
+      document.getElementById('statusBadge').textContent = 'Dropbox 已連線';
+    }
+
+    function updateSummary() {
+      let daily = 0, cum = 0;
+      items.forEach((it) => {
+        const c = Math.max(0, parseInt(it.todayCount, 10) || 0);
+        daily += c;
+        cum += (parseInt(it.prevCum, 10) || 0) + c;
+      });
+      document.getElementById('sumDaily').innerHTML = `${daily}<span>人</span>`;
+      document.getElementById('sumCum').innerHTML = `${cum}<span>人次</span>`;
+      document.getElementById('barDaily').textContent = daily;
+      document.getElementById('barPhotos').textContent = photos.length;
+      document.getElementById('photoCountLabel').textContent = `${photos.length} 張`;
+    }
+
+    function renderItems() {
+      itemListEl.innerHTML = '';
+      items.forEach((it) => {
+        const count = Math.max(0, parseInt(it.todayCount, 10) || 0);
+        const newCum = (parseInt(it.prevCum, 10) || 0) + count;
+        const expanded = it._expanded || count > 0 || (it.workToday && it.workToday.length > 0);
+
+        const card = document.createElement('div');
+        card.className = 'item-card' + (count > 0 ? ' active' : '');
+        card.innerHTML = `
+          <div class="item-top">
+            <div class="item-name-wrap">
+              <div class="item-name">${esc(it.itemNo)}. ${esc(it.name)}</div>
+              <div class="item-cum">前日累計 ${it.prevCum} → 今日後 <strong>${newCum}</strong> 人次</div>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" data-act="dec">−</button>
+              <input class="step-input" type="number" min="0" inputmode="numeric" value="${count}" />
+              <button class="step-btn" data-act="inc">＋</button>
+            </div>
+          </div>
+          <button class="toggle-detail">${expanded ? '▾ 收合施工要項與進度' : '▸ 填寫施工要項 / 進度%'}</button>
+          <div class="item-details ${expanded ? '' : 'collapsed'}">
+            <div class="field full">
+              <label>工程項目名稱</label>
+              <input type="text" data-field="name" value="${esc(it.name || '')}" />
+            </div>
+            <div class="field full">
+              <label>本日施工要項</label>
+              <input type="text" data-field="workToday" value="${esc(it.workToday || '')}" placeholder="今日施工內容" />
+            </div>
+            <div class="field">
+              <label>明日預計施工</label>
+              <input type="text" data-field="workTomorrow" value="${esc(it.workTomorrow || '')}" placeholder="明日預計項目" />
+            </div>
+            <div class="field">
+              <label>完成進度 (%)</label>
+              <input type="number" min="0" max="100" step="1" inputmode="decimal" data-field="progressPct" value="${it.progressPct ?? ''}" placeholder="如 35" />
+            </div>
+          </div>
+        `;
+
+        const inp = card.querySelector('.step-input');
+        const details = card.querySelector('.item-details');
+        const toggleBtn = card.querySelector('.toggle-detail');
+        const setCount = (v) => {
+          it.todayCount = Math.max(0, parseInt(v, 10) || 0);
+          if (it.todayCount > 0) it._expanded = true;
+          renderItems();
+          updateSummary();
+        };
+
+        card.querySelector('[data-act="dec"]').onclick = () => setCount((parseInt(it.todayCount, 10) || 0) - 1);
+        card.querySelector('[data-act="inc"]').onclick = () => setCount((parseInt(it.todayCount, 10) || 0) + 1);
+        inp.onchange = () => setCount(inp.value);
+
+        toggleBtn.onclick = () => {
+          it._expanded = details.classList.contains('collapsed');
+          details.classList.toggle('collapsed');
+          toggleBtn.textContent = it._expanded ? '▾ 收合施工要項與進度' : '▸ 填寫施工要項 / 進度%';
+        };
+
+        card.querySelectorAll('[data-field]').forEach((fEl) => {
+          fEl.oninput = () => {
+            it[fEl.dataset.field] = fEl.value;
+            if (fEl.dataset.field === 'name') {
+              card.querySelector('.item-name').textContent = `${it.itemNo}. ${it.name}`;
+            }
+          };
+        });
+
+        itemListEl.appendChild(card);
+      });
+      updateSummary();
+    }
+
+    function renderPhotos() {
+      photoGridEl.innerHTML = '';
+      photos.forEach((p, idx) => {
+        const colLetter = idx % 2 === 0 ? 'A' : 'B';
+        const rowNum = 3 + Math.floor(idx / 2);
+        const div = document.createElement('div');
+        div.className = 'photo-item';
+        div.innerHTML = `
+          <img src="${p.dataUrl}" alt="photo" />
+          <button class="photo-del" title="刪除">×</button>
+          <div class="photo-meta">
+            <span>#${idx + 1} (${colLetter}${rowNum})・${fmtSize(p.compSize)}</span>
+            <span>
+              ${idx > 0 ? '<button class="photo-move" data-dir="-1">◀</button>' : ''}
+              ${idx < photos.length - 1 ? '<button class="photo-move" data-dir="1">▶</button>' : ''}
+            </span>
+          </div>
+        `;
+        div.querySelector('.photo-del').onclick = () => {
+          photos.splice(idx, 1);
+          renderPhotos();
+        };
+        div.querySelectorAll('.photo-move').forEach((btn) => {
+          btn.onclick = () => {
+            const dir = parseInt(btn.dataset.dir, 10);
+            const target = idx + dir;
+            if (target >= 0 && target < photos.length) {
+              [photos[idx], photos[target]] = [photos[target], photos[idx]];
+              renderPhotos();
+            }
+          };
+        });
+        photoGridEl.appendChild(div);
+      });
+      updateSummary();
+    }
+
+    function compressImage(file, maxSide = 1600, quality = 0.80) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let w = img.naturalWidth;
+          let h = img.naturalHeight;
+          if (w > maxSide || h > maxSide) {
+            const ratio = Math.min(maxSide / w, maxSide / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          const approxBytes = Math.round((dataUrl.length - 'data:image/jpeg;base64,'.length) * 0.75);
+          resolve({ name: file.name, origSize: file.size, compSize: approxBytes, width: w, height: h, dataUrl });
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('圖片讀取失敗：' + file.name)); };
+        img.src = url;
+      });
+    }
+
+    async function loadReportForDate(isoDate, refreshList = false) {
+      const targetDate = isoDate.replace(/-/g, '');
+      showLoading('同步 Dropbox 日報...', '正在讀取最新累計人數與當日資料');
+      try {
+        if (refreshList || allXlsxCache.length === 0) {
+          allXlsxCache = await dbxListAllXlsx(Storage.dailyRoot);
+        }
+        if (allXlsxCache.length === 0) {
+          throw new Error('在 Dropbox 資料夾中找不到任何工程日報 .xlsx 檔');
+        }
+        const prevEntry = [...allXlsxCache].reverse().find((x) => x.date < targetDate) || allXlsxCache[allXlsxCache.length - 1];
+        const todayEntry = allXlsxCache.find((x) => x.date === targetDate) || null;
+
+        const prevBuf = await dbxDownloadArrayBuffer(prevEntry.path);
+        currentTemplateBuf = prevBuf;
+        const prevParsed = await parseXlsxBuffer(prevBuf, false);
+        currentLogoDataUrl = prevParsed.logoDataUrl || '';
+
+        let todayParsed = null;
+        if (todayEntry) {
+          const todayBuf = await dbxDownloadArrayBuffer(todayEntry.path);
+          todayParsed = await parseXlsxBuffer(todayBuf, true);
+        }
+
+        const todayByNo = {};
+        if (todayParsed) todayParsed.items.forEach((ti) => (todayByNo[ti.itemNo] = ti));
+
+        const seen = new Set();
+        items = prevParsed.items.map((pi) => {
+          seen.add(pi.itemNo);
+          const ti = todayByNo[pi.itemNo] || null;
+          let name = ti ? ti.name : pi.name;
+          if (targetDate >= '20261229' && name === '空調風管工程') {
+            name = '空調及排煙風管工程';
+          }
+          return {
+            itemNo: pi.itemNo,
+            name,
+            startDateSerial: (ti && ti.startDateSerial) || pi.startDateSerial,
+            endDateSerial: (ti && ti.endDateSerial) || pi.endDateSerial,
+            prevCum: pi.cumCount,
+            todayCount: ti ? ti.dailyCount : 0,
+            progressPct: ti && ti.progressPct !== null ? ti.progressPct : pi.progressPct,
+            workToday: ti ? ti.workToday : pi.workTomorrow,
+            workTomorrow: ti ? ti.workTomorrow : '',
+            _expanded: false,
+          };
+        });
+
+        if (todayParsed) {
+          todayParsed.items.forEach((ti) => {
+            if (!seen.has(ti.itemNo)) {
+              items.push({
+                itemNo: ti.itemNo,
+                name: ti.name,
+                startDateSerial: ti.startDateSerial,
+                endDateSerial: ti.endDateSerial,
+                prevCum: 0,
+                todayCount: ti.dailyCount,
+                progressPct: ti.progressPct,
+                workToday: ti.workToday,
+                workTomorrow: ti.workTomorrow,
+                _expanded: false,
+              });
+            }
+          });
+        }
+
+        photos = todayParsed ? todayParsed.photos : [];
+        const bd = prevEntry.date;
+        document.getElementById('baseDateInfo').textContent = `累計基準：繼承自 ${bd.slice(0,4)}/${bd.slice(4,6)}/${bd.slice(6,8)} 日報`;
+        document.getElementById('existingTag').style.display = todayEntry ? 'inline-block' : 'none';
+        document.getElementById('compressStatus').textContent = photos.length > 0 ? `已載入當日原有 ${photos.length} 張照片` : '';
+        renderItems();
+        renderPhotos();
+      } catch (err) {
+        if (err.message === 'NOT_LOGGED_IN') {
+          showSetupView();
+        } else {
+          alert(err.message);
+        }
+      } finally {
+        hideLoading();
+      }
+    }
+
+    // Events
+    document.getElementById('btnCopyUri').onclick = () => {
+      navigator.clipboard.writeText(getRedirectUri());
+      alert('已複製 Redirect URI！');
+    };
+
+    document.getElementById('btnConnectDbx').onclick = async () => {
+      try {
+        const key = document.getElementById('inputAppKey').value.trim();
+        const root = document.getElementById('inputDailyRoot').value.trim();
+        if (root) Storage.dailyRoot = root;
+        await startDropboxLogin(key);
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    document.getElementById('btnSettings').onclick = () => {
+      document.getElementById('setAppKey').value = Storage.appKey;
+      document.getElementById('setDailyRoot').value = Storage.dailyRoot;
+      document.getElementById('settingsModal').classList.add('show');
+    };
+    document.getElementById('btnCloseSettings').onclick = () => document.getElementById('settingsModal').classList.remove('show');
+    document.getElementById('btnSaveSettings').onclick = () => {
+      Storage.appKey = document.getElementById('setAppKey').value.trim();
+      Storage.dailyRoot = document.getElementById('setDailyRoot').value.trim();
+      document.getElementById('settingsModal').classList.remove('show');
+      loadReportForDate(dateInput.value, true);
+    };
+    document.getElementById('btnLogout').onclick = () => {
+      Storage.clearAuth();
+      document.getElementById('settingsModal').classList.remove('show');
+      showSetupView();
+    };
+
+    document.getElementById('photoInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const st = document.getElementById('compressStatus');
+      st.textContent = `壓縮中 (0/${files.length})...`;
+      let done = 0;
+      for (const f of files) {
+        try {
+          photos.push(await compressImage(f, 1600, 0.80));
+        } catch (err) { alert(err.message); }
+        done++;
+        st.textContent = `壓縮中 (${done}/${files.length})...`;
+      }
+      st.textContent = '已完成壓縮';
+      e.target.value = '';
+      renderPhotos();
+    });
+
+    const addModal = document.getElementById('addModal');
+    document.getElementById('btnAddItem').onclick = () => {
+      document.getElementById('newItemName').value = '';
+      document.getElementById('newItemCount').value = '1';
+      document.getElementById('newItemWork').value = '';
+      addModal.classList.add('show');
+    };
+    document.getElementById('btnCancelAdd').onclick = () => addModal.classList.remove('show');
+    document.getElementById('btnConfirmAdd').onclick = () => {
+      const name = document.getElementById('newItemName').value.trim();
+      if (!name) return alert('請輸入工程項目名稱');
+      items.push({
+        itemNo: String(items.length + 1),
+        name,
+        startDateSerial: '',
+        endDateSerial: '',
+        prevCum: 0,
+        todayCount: Math.max(0, parseInt(document.getElementById('newItemCount').value, 10) || 0),
+        progressPct: null,
+        workToday: document.getElementById('newItemWork').value.trim(),
+        workTomorrow: '',
+        _expanded: true,
+      });
+      addModal.classList.remove('show');
+      renderItems();
+    };
+
+    document.getElementById('btnSubmit').onclick = async () => {
+      const iso = dateInput.value;
+      if (!iso || !currentTemplateBuf) return;
+      const dateStr = iso.replace(/-/g, '');
+      const yyyymm = dateStr.slice(0, 6);
+      const mmdd = dateStr.slice(4, 8);
+      const xlsxName = `${FILE_PREFIX}${dateStr}.xlsx`;
+      const pdfName = `${FILE_PREFIX}${dateStr}.pdf`;
+      const xlsxPath = `${Storage.dailyRoot}/${yyyymm}/${xlsxName}`;
+      const pdfPath = `${Storage.dailyRoot}/${yyyymm}/PDF/${pdfName}`;
+
+      document.getElementById('btnSubmit').disabled = true;
+      try {
+        showLoading('1/3 正在產生 Excel...', '正在更新累計人數與浮動施工照片');
+        const { xlsxBlob, sumDaily, sumCum } = await generateXlsxBytes(currentTemplateBuf, { dateStr, items, photos });
+
+        showLoading('2/3 正在產生 A4 PDF...', '正在渲染工作日誌與施工照片頁');
+        const pdfBlob = await generatePdfBlob({
+          dateStr,
+          items,
+          photos,
+          logoDataUrl: currentLogoDataUrl,
+          sumDaily,
+          sumCum,
+        });
+
+        showLoading('3/3 正在上傳歸檔至 Dropbox...', '上傳 Excel、PDF 與壓縮照片');
+        await dbxUploadBytes(xlsxPath, xlsxBlob);
+        await dbxUploadBytes(pdfPath, pdfBlob);
+
+        let uploadedPhotos = 0;
+        if (document.getElementById('savePhotosCheck').checked && photos.length > 0) {
+          for (let i = 0; i < photos.length; i++) {
+            const pName = `${dateStr}_${String(i + 1).padStart(2, '0')}.jpg`;
+            const pPath = `${Storage.dailyRoot}/${yyyymm}/照片/${mmdd}/${pName}`;
+            await dbxUploadBytes(pPath, dataUrlToUint8Array(photos[i].dataUrl));
+            uploadedPhotos++;
+          }
+        }
+
+        // Update local cache so switching dates reflects the newly uploaded report
+        if (!allXlsxCache.some((x) => x.date === dateStr)) {
+          allXlsxCache.push({ date: dateStr, name: xlsxName, path: xlsxPath });
+          allXlsxCache.sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        lastGeneratedPdfBlob = pdfBlob;
+        lastGeneratedPdfName = pdfName;
+
+        const pdfUrl = URL.createObjectURL(pdfBlob);
+        const xlsxUrl = URL.createObjectURL(xlsxBlob);
+        const btnDownPdf = document.getElementById('btnDownPdf');
+        const btnDownXlsx = document.getElementById('btnDownXlsx');
+        btnDownPdf.href = pdfUrl;
+        btnDownPdf.download = pdfName;
+        btnDownXlsx.href = xlsxUrl;
+        btnDownXlsx.download = xlsxName;
+
+        const shareBtn = document.getElementById('btnSharePdf');
+        const testFile = new File([pdfBlob], pdfName, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [testFile] })) {
+          shareBtn.style.display = 'block';
+          shareBtn.onclick = async () => {
+            try {
+              await navigator.share({ title: pdfName, files: [testFile] });
+            } catch {}
+          };
+        } else {
+          shareBtn.style.display = 'none';
+        }
+
+        document.getElementById('resBody').innerHTML = `
+          📅 日期：<strong>${iso}</strong><br/>
+          👷 今日總出工：<strong>${sumDaily} 人</strong>｜累計總出工：<strong>${sumCum} 人次</strong><br/>
+          📷 施工照片：<strong>${photos.length} 張</strong><br/><br/>
+          ☁️ 已直接歸檔至 Dropbox：<br/>
+          • <code>${yyyymm}/${esc(xlsxName)}</code><br/>
+          • <code>${yyyymm}/PDF/${esc(pdfName)}</code><br/>
+          ${uploadedPhotos > 0 ? `• <code>${yyyymm}/照片/${mmdd}/</code>（${uploadedPhotos} 張）` : ''}
+        `;
+
+        hideLoading();
+        document.getElementById('resultModal').classList.add('show');
+      } catch (err) {
+        hideLoading();
+        alert('產生或上傳失敗：' + err.message);
+      } finally {
+        document.getElementById('btnSubmit').disabled = false;
+      }
+    };
+
+    document.getElementById('btnCloseRes').onclick = () => {
+      document.getElementById('resultModal').classList.remove('show');
+    };
+
+    dateInput.addEventListener('change', () => {
+      if (dateInput.value) loadReportForDate(dateInput.value, false);
+    });
+
+    // Boot
+    (async function boot() {
+      dateInput.value = todayISO();
+      try {
+        await handleOAuthCallbackIfPresent();
+      } catch (err) {
+        alert(err.message);
+      }
+      if (Storage.appKey && (Storage.accessToken || Storage.refreshToken)) {
+        showMainView();
+        await loadReportForDate(dateInput.value, true);
+      } else {
+        showSetupView();
+      }
+    })();
+  </script>
+</body>
+</html>
