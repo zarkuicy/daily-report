@@ -550,10 +550,25 @@
       <p id="resBody"></p>
       <div class="modal-actions">
         <button class="btn-action btn-share" id="btnShareFile" style="display:none;">📤 直接分享檔案（LINE 等）</button>
-        <a class="btn-action btn-xlsx" id="btnDownXlsx" download style="display:none;">📊 下載 / 瀏覽 Excel</a>
+        <button class="btn-action btn-xlsx" id="btnInlinePreview" style="display:none;background:#0284c7;">👁️ 立即預覽日報內容</button>
+        <a class="btn-action btn-xlsx" id="btnDownXlsx" download style="display:none;">📊 下載 Excel (.xlsx)</a>
         <a class="btn-action btn-pdf" id="btnDownPdf" download style="display:none;">📄 下載 / 瀏覽 PDF</a>
         <button class="btn-action btn-save-pdf" id="btnNextToPdf" style="display:none;">📄 確認無誤，立即轉存 PDF</button>
         <button class="btn-action btn-close" id="btnCloseRes">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline Preview Modal -->
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal" style="max-width:520px;max-height:86vh;display:flex;flex-direction:column;padding:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;">👁️ 日報內容預覽</h3>
+        <button class="btn-small" id="btnClosePreview">關閉</button>
+      </div>
+      <div id="previewContent" style="overflow-y:auto;flex:1;font-size:12px;"></div>
+      <div class="modal-actions" style="margin-top:10px;">
+        <button class="btn-action btn-save-pdf" id="btnPreviewToPdf">📄 確認無誤，立即轉存 PDF</button>
       </div>
     </div>
   </div>
@@ -967,6 +982,7 @@
         downXlsx.href = xlsxUrl;
         downXlsx.download = xlsxName;
         downXlsx.style.display = 'block';
+        document.getElementById('btnInlinePreview').style.display = 'block';
         document.getElementById('btnDownPdf').style.display = 'none';
         document.getElementById('btnShareFile').style.display = 'none';
         document.getElementById('btnNextToPdf').style.display = 'block';
@@ -1022,6 +1038,7 @@
         downPdf.href = pdfUrl;
         downPdf.download = pdfName;
         downPdf.style.display = 'block';
+        document.getElementById('btnInlinePreview').style.display = 'none';
         document.getElementById('btnDownXlsx').style.display = 'none';
         document.getElementById('btnNextToPdf').style.display = 'none';
 
@@ -1059,9 +1076,68 @@
       if (selectedIdx < items.length - 1) { selectedIdx++; renderCurrentItem(); }
     };
 
+    function openInlinePreview() {
+      const iso = dateInput.value || '';
+      const { daily, cum } = getTotals();
+      const rows = items.map((it) => {
+        const c = Math.max(0, parseInt(it.todayCount, 10) || 0);
+        const f = (parseInt(it.prevCum, 10) || 0) + c;
+        const pct = (it.progressPct !== null && it.progressPct !== '' && it.progressPct !== undefined) ? `${it.progressPct}%` : '';
+        return `<tr style="${c > 0 ? 'background:#f0f9ff;' : ''}">
+          <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${esc(it.itemNo)}</td>
+          <td style="border:1px solid #cbd5e1;padding:5px;font-weight:600;">${esc(it.name)}</td>
+          <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;font-weight:700;color:${c > 0 ? '#0f4c81' : '#94a3b8'};">${c}</td>
+          <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;font-weight:600;">${f}</td>
+          <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${pct}</td>
+          <td style="border:1px solid #cbd5e1;padding:5px;">${esc(it.workToday || '')}</td>
+        </tr>`;
+      }).join('');
+
+      const photoHtml = photos.length > 0
+        ? `<div style="margin-top:12px;font-weight:700;">📷 施工照片（${photos.length} 張）</div>
+           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
+             ${photos.map((p, i) => `<div style="border:1px solid #cbd5e1;padding:4px;text-align:center;"><img src="${p.dataUrl}" style="width:100%;height:110px;object-fit:contain;" /><div style="font-size:10px;color:#64748b;">#${i + 1}</div></div>`).join('')}
+           </div>`
+        : '<div style="margin-top:10px;color:#64748b;">（無施工照片）</div>';
+
+      document.getElementById('previewContent').innerHTML = `
+        <div style="font-weight:700;margin-bottom:6px;color:#0f4c81;">📅 ${esc(iso)}｜今日出工：${daily} 人｜累計：${cum} 人次</div>
+        <table style="width:100%;border-collapse:collapse;font-size:11px;">
+          <thead>
+            <tr style="background:#e2e8f0;">
+              <th style="border:1px solid #cbd5e1;padding:5px;">項</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;">工程項目</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;">出工</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;">累計</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;">進度</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;">本日施工要項</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows}
+            <tr style="background:#f8fafc;font-weight:800;">
+              <td colspan="2" style="border:1px solid #cbd5e1;padding:6px;text-align:right;">合計</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;color:#0f4c81;">${daily}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;color:#0f4c81;">${cum}</td>
+              <td colspan="2" style="border:1px solid #cbd5e1;padding:6px;"></td>
+            </tr>
+          </tbody>
+        </table>
+        ${photoHtml}
+      `;
+      document.getElementById('resultModal').classList.remove('show');
+      document.getElementById('previewModal').classList.add('show');
+    }
+
     document.getElementById('btnSaveXlsx').onclick = saveExcelOnly;
     document.getElementById('btnSavePdf').onclick = savePdfOnly;
     document.getElementById('btnNextToPdf').onclick = savePdfOnly;
+    document.getElementById('btnInlinePreview').onclick = openInlinePreview;
+    document.getElementById('btnClosePreview').onclick = () => document.getElementById('previewModal').classList.remove('show');
+    document.getElementById('btnPreviewToPdf').onclick = () => {
+      document.getElementById('previewModal').classList.remove('show');
+      savePdfOnly();
+    };
     document.getElementById('btnCloseRes').onclick = () => document.getElementById('resultModal').classList.remove('show');
 
     document.getElementById('btnCopyUri').onclick = () => {

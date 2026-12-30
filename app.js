@@ -135,7 +135,6 @@ async function ensureValidToken() {
   return Storage.accessToken;
 }
 
-// Escape non-ASCII for Dropbox-API-Arg HTTP header
 function dbxHeaderArg(obj) {
   return JSON.stringify(obj).replace(/[\u007f-\uffff]/g, (c) =>
     '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4)
@@ -266,7 +265,6 @@ function getAllByLocal(docOrEl, localName) {
 async function parseXlsxBuffer(arrayBuffer, includePhotos = false) {
   const zip = await JSZip.loadAsync(arrayBuffer);
 
-  // Shared strings
   const ss = [];
   const ssFile = zip.file('xl/sharedStrings.xml');
   if (ssFile) {
@@ -276,7 +274,6 @@ async function parseXlsxBuffer(arrayBuffer, includePhotos = false) {
     }
   }
 
-  // Sheet1
   const sh1Text = await zip.file('xl/worksheets/sheet1.xml').async('string');
   const sh1Doc = parseXml(sh1Text);
   const cells = {};
@@ -301,7 +298,6 @@ async function parseXlsxBuffer(arrayBuffer, includePhotos = false) {
     }
   }
 
-  // Find total row
   let totalRow = maxRow;
   for (let r = 4; r <= maxRow; r++) {
     const a = (cells[`A${r}`] || '').trim();
@@ -339,7 +335,6 @@ async function parseXlsxBuffer(arrayBuffer, includePhotos = false) {
     });
   }
 
-  // Extract company logo from xl/media/image1.png if present
   let logoDataUrl = '';
   const logoFile = zip.file('xl/media/image1.png');
   if (logoFile) {
@@ -347,7 +342,6 @@ async function parseXlsxBuffer(arrayBuffer, includePhotos = false) {
     logoDataUrl = `data:image/png;base64,${b64}`;
   }
 
-  // Extract existing photos from sheet2 drawing2 if requested
   const photos = [];
   if (includePhotos) {
     const sh2RelsFile = zip.file('xl/worksheets/_rels/sheet2.xml.rels');
@@ -505,7 +499,6 @@ async function generateXlsxBytes(templateBuffer, { dateStr, items, photos }) {
   const photoDateText = `施工日期${dateStr}`;
   const todaySerial = String(dateToExcelSerial(dateStr));
 
-  // --- 1. Update sheet1.xml ---
   const sh1Doc = parseXml(await zip.file('xl/worksheets/sheet1.xml').async('string'));
   const sheetData = getAllByLocal(sh1Doc, 'sheetData')[0];
   const rows = getDirectChildren(sheetData, 'row');
@@ -651,7 +644,6 @@ async function generateXlsxBytes(templateBuffer, { dateStr, items, photos }) {
     const s2Row2 = findS2Row(2);
     if (s2Row2) setCellInlineStr(sh2Doc, ensureCell(sh2Doc, s2Row2, 'A', 2), photoDateText);
 
-    // Clean any vm cells & stray values in rows 3..20
     for (const c of getAllByLocal(sh2Doc, 'c')) {
       if (c.hasAttribute('vm')) {
         c.removeAttribute('vm');
@@ -673,7 +665,6 @@ async function generateXlsxBytes(templateBuffer, { dateStr, items, photos }) {
       }
     }
 
-    // Keep media used by drawing1 (company logo)
     const keepMedia = new Set();
     const dr1Rels = zip.file('xl/drawings/_rels/drawing1.xml.rels');
     if (dr1Rels) {
@@ -688,7 +679,6 @@ async function generateXlsxBytes(templateBuffer, { dateStr, items, photos }) {
       }
     });
 
-    // Load or init sheet2.xml.rels
     const sh2RelsPath = 'xl/worksheets/_rels/sheet2.xml.rels';
     const sh2RelsFile = zip.file(sh2RelsPath);
     const sh2RelsDoc = sh2RelsFile
@@ -726,7 +716,6 @@ async function generateXlsxBytes(templateBuffer, { dateStr, items, photos }) {
       else sh2Doc.documentElement.appendChild(drEl);
     }
 
-    // Build drawing2.xml and drawing2.xml.rels
     let anchorsXml = '';
     let drRelsXml = '';
     const colW = { 1: 55.5, 2: 55.0 };
@@ -776,7 +765,6 @@ async function generateXlsxBytes(templateBuffer, { dateStr, items, photos }) {
     zip.file('xl/worksheets/sheet2.xml', serializeXml(sh2Doc));
   }
 
-  // --- 3. Clean richData & update [Content_Types].xml ---
   Object.keys(zip.files).forEach((k) => {
     if (k === 'xl/metadata.xml' || k.startsWith('xl/richData/')) zip.remove(k);
   });
@@ -813,7 +801,11 @@ async function generateXlsxBytes(templateBuffer, { dateStr, items, photos }) {
     zip.file('[Content_Types].xml', serializeXml(ctDoc));
   }
 
-  const xlsxBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+  const xlsxBlob = await zip.generateAsync({
+    type: 'blob',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    compression: 'DEFLATE',
+  });
   return { xlsxBlob, sumDaily, sumCum };
 }
 
@@ -840,7 +832,6 @@ async function generatePdfBlob({ dateStr, items, photos, logoDataUrl, sumDaily, 
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-  // Page 1: 工作日誌簡表
   const rowsHtml = items.map((it) => {
     const eNum = Math.max(0, parseInt(it.todayCount, 10) || 0);
     const fNum = (parseInt(it.prevCum, 10) || 0) + eNum;
@@ -903,7 +894,6 @@ async function generatePdfBlob({ dateStr, items, photos, logoDataUrl, sumDaily, 
     </div>
   `;
 
-  // Apply cell borders via style
   stage.querySelectorAll('tbody td').forEach((td) => {
     td.style.border = '1px solid #334155';
     td.style.padding = '7px 5px';
@@ -913,7 +903,6 @@ async function generatePdfBlob({ dateStr, items, photos, logoDataUrl, sumDaily, 
   const canvas1 = await html2canvas(document.getElementById('pdfPage1'), { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
   pdf.addImage(canvas1.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
 
-  // Photo pages (4 photos per page: 2x2 grid)
   const perPage = 4;
   const totalPhotoPages = Math.max(1, Math.ceil(photos.length / perPage));
   for (let p = 0; p < totalPhotoPages; p++) {
