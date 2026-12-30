@@ -810,7 +810,9 @@ async function generateXlsxBytes(templateBuffer, { dateStr, items, photos }) {
 }
 
 // ============================================================
-// Pure-JS A4 PDF Generator (html2canvas + jsPDF)
+// Pure-JS A4 PDF Generator (1:1 Replica of Original Excel PDF)
+// Page 1: A4 Landscape (工作日誌簡表)
+// Page 2+: A4 Portrait (施工照片, 2x4 = 8 photos/page)
 // ============================================================
 function excelSerialToStr(serial) {
   const n = parseInt(serial, 10);
@@ -830,108 +832,139 @@ async function generatePdfBlob({ dateStr, items, photos, logoDataUrl, sumDaily, 
 
   const stage = document.getElementById('pdfRenderStage');
   const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
+  const kaiFont = "'DFKai-SB','BiauKai','標楷體','Kaiti TC','KaiTi','Noto Serif TC',serif";
   const rowsHtml = items.map((it) => {
     const eNum = Math.max(0, parseInt(it.todayCount, 10) || 0);
     const fNum = (parseInt(it.prevCum, 10) || 0) + eNum;
     const pct = (it.progressPct !== null && it.progressPct !== '' && it.progressPct !== undefined)
       ? `${it.progressPct}%` : '';
     return `
-      <tr>
-        <td style="text-align:center;">${esc(it.itemNo)}</td>
-        <td style="font-weight:600;">${esc(it.name)}</td>
-        <td style="text-align:center;font-size:11px;">${excelSerialToStr(it.startDateSerial)}</td>
-        <td style="text-align:center;font-size:11px;">${excelSerialToStr(it.endDateSerial)}</td>
-        <td style="text-align:center;font-weight:700;${eNum > 0 ? 'color:#0f4c81;' : ''}">${eNum}</td>
-        <td style="text-align:center;font-weight:600;">${fNum}</td>
-        <td style="text-align:center;">${pct}</td>
-        <td>${esc(it.workToday || '')}</td>
-        <td>${esc(it.workTomorrow || '')}</td>
+      <tr style="height:26px;">
+        <td style="border:1.2px solid #000;text-align:center;font-size:15px;">${esc(it.itemNo)}</td>
+        <td style="border:1.2px solid #000;text-align:center;font-size:12px;line-height:1.15;padding:2px 3px;">${esc(it.name)}</td>
+        <td style="border:1.2px solid #000;text-align:center;font-size:12px;">${excelSerialToStr(it.startDateSerial)}</td>
+        <td style="border:1.2px solid #000;text-align:center;font-size:12px;">${excelSerialToStr(it.endDateSerial)}</td>
+        <td style="border:1.2px solid #000;text-align:right;padding-right:5px;font-size:13px;">${eNum}</td>
+        <td style="border:1.2px solid #000;text-align:right;padding-right:5px;font-size:13px;">${fNum}</td>
+        <td style="border:1.2px solid #000;text-align:center;font-size:13px;">${pct}</td>
+        <td style="border:1.2px solid #000;text-align:center;font-size:12px;padding:2px 6px;">${esc(it.workToday || '')}</td>
+        <td colspan="2" style="border:1.2px solid #000;text-align:center;font-size:12px;padding:2px 6px;">${esc(it.workTomorrow || '')}</td>
       </tr>
     `;
   }).join('');
 
   stage.innerHTML = `
-    <div id="pdfPage1" style="width:794px;min-height:1123px;background:#fff;padding:36px 34px;font-family:'Microsoft JhengHei','Noto Sans TC',sans-serif;color:#111;box-sizing:border-box;">
-      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #0f4c81;padding-bottom:10px;margin-bottom:12px;">
-        <div style="display:flex;align-items:center;gap:12px;">
-          ${logoDataUrl ? `<img src="${logoDataUrl}" style="height:44px;object-fit:contain;" />` : ''}
-          <div>
-            <div style="font-size:18px;font-weight:800;letter-spacing:1px;">${COMPANY_NAME}</div>
-            <div style="font-size:14px;font-weight:700;color:#0f4c81;margin-top:2px;">${PROJECT_TITLE}工作日誌</div>
-          </div>
-        </div>
-        <div style="text-align:right;border:1.5px solid #0f4c81;border-radius:6px;padding:6px 12px;background:#f0f9ff;">
-          <div style="font-size:11px;color:#475569;">今日總出工人數</div>
-          <div style="font-size:22px;font-weight:800;color:#0f4c81;">${sumDaily}</div>
-        </div>
-      </div>
-      <table style="width:100%;border-collapse:collapse;font-size:12px;">
-        <thead>
-          <tr style="background:#e2e8f0;">
-            <th style="border:1px solid #334155;padding:7px 4px;width:30px;">項</th>
-            <th style="border:1px solid #334155;padding:7px 6px;width:118px;">工程項目</th>
-            <th style="border:1px solid #334155;padding:7px 4px;width:68px;">進場日期</th>
-            <th style="border:1px solid #334155;padding:7px 4px;width:68px;">預計完成</th>
-            <th style="border:1px solid #334155;padding:7px 4px;width:48px;">出工<br/>人數</th>
-            <th style="border:1px solid #334155;padding:7px 4px;width:48px;">累積<br/>出工</th>
-            <th style="border:1px solid #334155;padding:7px 4px;width:46px;">完成<br/>進度</th>
-            <th style="border:1px solid #334155;padding:7px 6px;">${y}/${m}/${d}<br/>本日施工要項</th>
-            <th style="border:1px solid #334155;padding:7px 6px;">${ny}/${nm}/${nd}<br/>預計施工要項</th>
-          </tr>
-        </thead>
+    <div id="pdfPage1" style="width:1123px;height:794px;background:#fff;padding:34px 76px;font-family:${kaiFont};color:#000;box-sizing:border-box;display:flex;align-items:center;justify-content:center;">
+      <table style="width:100%;border-collapse:collapse;border:2px solid #000;table-layout:fixed;background:#fff;">
+        <colgroup>
+          <col style="width:5.5%;" />
+          <col style="width:9.5%;" />
+          <col style="width:9%;" />
+          <col style="width:10.5%;" />
+          <col style="width:5%;" />
+          <col style="width:5.5%;" />
+          <col style="width:5%;" />
+          <col style="width:26%;" />
+          <col style="width:12%;" />
+          <col style="width:12%;" />
+        </colgroup>
         <tbody>
+          <tr style="height:64px;">
+            <td colspan="10" style="border:1.5px solid #000;position:relative;text-align:center;vertical-align:middle;">
+              ${logoDataUrl ? `<img src="${logoDataUrl}" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);height:46px;object-fit:contain;" />` : ''}
+              <span style="font-size:34px;font-weight:700;letter-spacing:4px;">${COMPANY_NAME}</span>
+            </td>
+          </tr>
+          <tr style="height:36px;">
+            <td colspan="8" style="border:1.5px solid #000;text-align:center;font-size:18px;font-weight:700;letter-spacing:1px;">
+              ${PROJECT_TITLE}工作日誌
+            </td>
+            <td style="border:1.5px solid #000;text-align:center;font-size:13px;line-height:1.2;">
+              今日<br/>總出工人數:
+            </td>
+            <td style="border:1.5px solid #000;text-align:center;font-size:15px;">
+              ${sumDaily}
+            </td>
+          </tr>
+          <tr style="height:42px;font-weight:700;">
+            <td style="border:1.5px solid #000;text-align:center;"></td>
+            <td style="border:1.5px solid #000;text-align:center;font-size:14px;">工程項目</td>
+            <td style="border:1.5px solid #000;text-align:center;font-size:14px;line-height:1.2;">進場<br/>日期</td>
+            <td style="border:1.5px solid #000;text-align:center;font-size:14px;line-height:1.2;">預計完成日<br/>期</td>
+            <td style="border:1.5px solid #000;text-align:center;font-size:14px;line-height:1.2;">出工<br/>人數</td>
+            <td style="border:1.5px solid #000;text-align:center;font-size:14px;line-height:1.2;">累積<br/>出工</td>
+            <td style="border:1.5px solid #000;text-align:center;font-size:14px;line-height:1.2;">完成<br/>進度</td>
+            <td style="border:1.5px solid #000;text-align:center;font-size:15px;line-height:1.25;">${y}/${m}/${d}<br/>本日施工要項</td>
+            <td colspan="2" style="border:1.5px solid #000;text-align:center;font-size:15px;line-height:1.25;">${ny}/${nm}/${nd}<br/>預計施工要項</td>
+          </tr>
           ${rowsHtml}
-          <tr style="background:#f8fafc;font-weight:800;">
-            <td colspan="4" style="border:1px solid #334155;padding:8px;text-align:right;">總出工數</td>
-            <td style="border:1px solid #334155;padding:8px;text-align:center;color:#0f4c81;">${sumDaily}</td>
-            <td style="border:1px solid #334155;padding:8px;text-align:center;color:#0f4c81;font-size:14px;">${sumCum}</td>
-            <td colspan="3" style="border:1px solid #334155;padding:8px;"></td>
+          <tr style="height:28px;">
+            <td style="border:1.2px solid #000;"></td>
+            <td style="border:1.2px solid #000;"></td>
+            <td style="border:1.2px solid #000;"></td>
+            <td style="border:1.2px solid #000;text-align:center;font-size:13px;font-weight:700;">總出工數</td>
+            <td style="border:1.2px solid #000;"></td>
+            <td style="border:1.2px solid #000;text-align:right;padding-right:5px;font-size:13px;">${sumCum}</td>
+            <td style="border:1.2px solid #000;"></td>
+            <td style="border:1.2px solid #000;"></td>
+            <td colspan="2" style="border:1.2px solid #000;"></td>
+          </tr>
+          <tr style="height:112px;">
+            <td colspan="2" style="border:1.5px solid #000;text-align:center;vertical-align:middle;font-size:17px;">預期施工內容</td>
+            <td colspan="8" style="border:1.5px solid #000;"></td>
           </tr>
         </tbody>
       </table>
     </div>
   `;
 
-  stage.querySelectorAll('tbody td').forEach((td) => {
-    td.style.border = '1px solid #334155';
-    td.style.padding = '7px 5px';
-    td.style.verticalAlign = 'middle';
-  });
-
   const canvas1 = await html2canvas(document.getElementById('pdfPage1'), { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-  pdf.addImage(canvas1.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+  pdf.addImage(canvas1.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 297, 210);
 
-  const perPage = 4;
+  const perPage = 8;
   const totalPhotoPages = Math.max(1, Math.ceil(photos.length / perPage));
   for (let p = 0; p < totalPhotoPages; p++) {
     const slice = photos.slice(p * perPage, (p + 1) * perPage);
-    const cellsHtml = [0, 1, 2, 3].map((slot) => {
-      const ph = slice[slot];
-      return `
-        <div style="border:1px solid #334155;height:430px;display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;background:#fff;">
-          ${ph ? `<img src="${ph.dataUrl}" style="max-width:100%;max-height:100%;object-fit:contain;" />` : ''}
-        </div>
+    let gridRowsHtml = '';
+    for (let r = 0; r < 4; r++) {
+      const pLeft = slice[r * 2];
+      const pRight = slice[r * 2 + 1];
+      gridRowsHtml += `
+        <tr style="height:224px;">
+          <td style="border:1.3px solid #000;width:50%;text-align:center;vertical-align:middle;padding:8px;">
+            ${pLeft ? `<img src="${pLeft.dataUrl}" style="max-width:100%;max-height:204px;object-fit:contain;display:block;margin:0 auto;" />` : ''}
+          </td>
+          <td style="border:1.3px solid #000;width:50%;text-align:center;vertical-align:middle;padding:8px;">
+            ${pRight ? `<img src="${pRight.dataUrl}" style="max-width:100%;max-height:204px;object-fit:contain;display:block;margin:0 auto;" />` : ''}
+          </td>
+        </tr>
       `;
-    }).join('');
+    }
 
     stage.innerHTML = `
-      <div id="pdfPhotoPage" style="width:794px;height:1123px;background:#fff;padding:36px 34px;font-family:'Microsoft JhengHei','Noto Sans TC',sans-serif;color:#111;box-sizing:border-box;">
-        <div style="border:1.5px solid #334155;border-bottom:none;padding:10px;text-align:center;font-size:17px;font-weight:800;">
-          ${PROJECT_TITLE}工作日誌
-        </div>
-        <div style="border:1.5px solid #334155;border-bottom:none;padding:8px;text-align:center;font-size:15px;font-weight:700;background:#f8fafc;">
-          施工日期 ${dateStr}${totalPhotoPages > 1 ? `（第 ${p + 1} / ${totalPhotoPages} 頁）` : ''}
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;border:0.5px solid #334155;">
-          ${cellsHtml}
-        </div>
+      <div id="pdfPhotoPage" style="width:794px;height:1123px;background:#fff;padding:64px 26px 54px;font-family:${kaiFont};color:#000;box-sizing:border-box;">
+        <table style="width:100%;border-collapse:collapse;border:1.8px solid #000;table-layout:fixed;background:#fff;">
+          <tbody>
+            <tr style="height:38px;">
+              <td colspan="2" style="border:1.3px solid #000;text-align:center;vertical-align:middle;font-size:21px;font-weight:700;">
+                <span style="text-decoration:underline;text-underline-offset:4px;">${PROJECT_TITLE}</span>
+              </td>
+            </tr>
+            <tr style="height:34px;">
+              <td colspan="2" style="border:1.3px solid #000;text-align:center;vertical-align:middle;font-size:18px;">
+                施工日期${dateStr}
+              </td>
+            </tr>
+            ${gridRowsHtml}
+          </tbody>
+        </table>
       </div>
     `;
     const canvasP = await html2canvas(document.getElementById('pdfPhotoPage'), { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-    pdf.addPage();
-    pdf.addImage(canvasP.toDataURL('image/jpeg', 0.90), 'JPEG', 0, 0, 210, 297);
+    pdf.addPage('a4', 'portrait');
+    pdf.addImage(canvasP.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
   }
 
   stage.innerHTML = '';
