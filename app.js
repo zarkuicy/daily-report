@@ -298,6 +298,14 @@ async function parseXlsxBuffer(arrayBuffer, includePhotos = false) {
     }
   }
 
+  // Extract next work date from I3 header (e.g. "2027/1/4\n預計施工要項")
+  let nextDateStr = '';
+  const i3Raw = cells['I3'] || '';
+  const i3Match = i3Raw.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+  if (i3Match) {
+    nextDateStr = `${i3Match[1]}${i3Match[2].padStart(2, '0')}${i3Match[3].padStart(2, '0')}`;
+  }
+
   let totalRow = maxRow;
   for (let r = 4; r <= maxRow; r++) {
     const a = (cells[`A${r}`] || '').trim();
@@ -401,7 +409,7 @@ async function parseXlsxBuffer(arrayBuffer, includePhotos = false) {
     }
   }
 
-  return { items, photos, logoDataUrl };
+  return { items, photos, logoDataUrl, nextDateStr };
 }
 
 function getDataUrlDims(dataUrl) {
@@ -483,16 +491,16 @@ function ensureCell(doc, rowEl, colLetter, rowNum) {
   return c;
 }
 
-async function generateXlsxBytes(templateBuffer, { dateStr, items, photos }) {
+async function generateXlsxBytes(templateBuffer, { dateStr, nextDateStr, items, photos }) {
   const zip = await JSZip.loadAsync(templateBuffer);
-  const nextDateStr = addDaysYYYYMMDD(dateStr, 1);
+  const resolvedNext = (nextDateStr && nextDateStr.length === 8) ? nextDateStr : addDaysYYYYMMDD(dateStr, 1);
 
   const y = parseInt(dateStr.slice(0, 4), 10);
   const m = parseInt(dateStr.slice(4, 6), 10);
   const d = parseInt(dateStr.slice(6, 8), 10);
-  const ny = parseInt(nextDateStr.slice(0, 4), 10);
-  const nm = parseInt(nextDateStr.slice(4, 6), 10);
-  const nd = parseInt(nextDateStr.slice(6, 8), 10);
+  const ny = parseInt(resolvedNext.slice(0, 4), 10);
+  const nm = parseInt(resolvedNext.slice(4, 6), 10);
+  const nd = parseInt(resolvedNext.slice(6, 8), 10);
 
   const h3Text = `${y}/${m}/${d}\n本日施工要項`;
   const i3Text = `${ny}/${nm}/${nd}\n預計施工要項`;
@@ -821,14 +829,14 @@ function excelSerialToStr(serial) {
   return `${dt.getUTCFullYear()}/${dt.getUTCMonth() + 1}/${dt.getUTCDate()}`;
 }
 
-async function generatePdfBlob({ dateStr, items, photos, logoDataUrl, sumDaily, sumCum }) {
-  const nextDateStr = addDaysYYYYMMDD(dateStr, 1);
+async function generatePdfBlob({ dateStr, nextDateStr, items, photos, logoDataUrl, sumDaily, sumCum }) {
+  const resolvedNext = (nextDateStr && nextDateStr.length === 8) ? nextDateStr : addDaysYYYYMMDD(dateStr, 1);
   const y = parseInt(dateStr.slice(0, 4), 10);
   const m = parseInt(dateStr.slice(4, 6), 10);
   const d = parseInt(dateStr.slice(6, 8), 10);
-  const ny = parseInt(nextDateStr.slice(0, 4), 10);
-  const nm = parseInt(nextDateStr.slice(4, 6), 10);
-  const nd = parseInt(nextDateStr.slice(6, 8), 10);
+  const ny = parseInt(resolvedNext.slice(0, 4), 10);
+  const nm = parseInt(resolvedNext.slice(4, 6), 10);
+  const nd = parseInt(resolvedNext.slice(6, 8), 10);
 
   const stage = document.getElementById('pdfRenderStage');
   const { jsPDF } = window.jspdf;
